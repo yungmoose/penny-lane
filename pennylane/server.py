@@ -28,6 +28,21 @@ def index():
     return send_from_directory(WEB, "index.html")
 
 
+@app.get("/manifest.webmanifest")
+def pwa_manifest():
+    return send_from_directory(WEB, "manifest.webmanifest",
+                               mimetype="application/manifest+json")
+
+
+@app.get("/sw.js")
+def service_worker():
+    response = send_from_directory(WEB, "sw.js",
+                                   mimetype="application/javascript")
+    response.headers["Service-Worker-Allowed"] = "/"
+    response.headers["Cache-Control"] = "no-cache"
+    return response
+
+
 @app.get("/health")
 def health():
     return jsonify(ok=True, t=time.time())
@@ -489,11 +504,14 @@ def main():
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
     db.connect()
     host = os.environ.get("PENNYLANE_HOST", "127.0.0.1")
-    try:
-        from . import remote
-        remote.init(app)
-    except Exception as e:  # noqa: BLE001
-        log.warning("remote access disabled: %s", e)
+    if os.environ.get("PENNYLANE_REMOTE", "1") != "0":
+        try:
+            from . import remote
+            remote.init(app)
+        except Exception as e:  # noqa: BLE001
+            log.warning("remote access disabled: %s", e)
+    else:
+        log.info("built-in remote access disabled by PENNYLANE_REMOTE=0")
     app.run(host=host, port=config.PORT, threaded=True)
 
 

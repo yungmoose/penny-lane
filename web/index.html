@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f4f1e8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/static/icon-192.png">
 <title>Penny Lane</title>
 <link rel="stylesheet" href="/static/app.css">
 <link rel="icon" href="/static/icon.png">
@@ -87,6 +91,13 @@
   <div class="cam-frame"></div>
   <div class="cam-bar"><span id="camStatus">Point the camera at a barcode</span><button id="camClose" class="btn">Cancel</button></div>
 </div>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js").catch(console.error);
+  });
+}
+</script>
 <script type="module" src="/static/app.js"></script>
 </body>
 </html>
